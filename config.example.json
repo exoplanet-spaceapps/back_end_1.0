@@ -1,0 +1,50 @@
+{
+  "api": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": false,
+    "max_file_size": 104857600,
+    "allowed_extensions": [".csv", ".zip"],
+    "enable_cors": true,
+    "cors_origins": "*",
+    "request_timeout": 300
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file_path": "logs/app.log",
+    "max_bytes": 10485760,
+    "backup_count": 5,
+    "enable_console": true,
+    "enable_file": true
+  },
+  "data": {
+    "fill_value": 0.0,
+    "drop_inf": true,
+    "drop_nan": false,
+    "drop_constant_columns": false,
+    "max_rows": 1000000,
+    "chunk_size": 10000
+  },
+  "models": {
+    "rf": {
+      "path": "models/random_forest_model.pkl",
+      "aligner_path": "models/rf_feature_aligner.pkl",
+      "threshold": 0.5,
+      "enabled": true
+    },
+    "xgb": {
+      "path": "models/xgboost_model.pkl",
+      "aligner_path": "models/xgb_feature_aligner.pkl",
+      "threshold": 0.5,
+      "enabled": true
+    },
+    "nn": {
+      "path": "models/neural_network_model.pt",
+      "aligner_path": "models/nn_feature_aligner.pkl",
+      "threshold": 0.5,
+      "batch_size": 1024,
+      "enabled": true
+    }
+  }
+}

@@ -7,9 +7,9 @@ import numpy as np
 import joblib
 from flask_cors import CORS
 
-from koi_ml.io_utils import read_csv_bytes, read_csv_folder_from_zip, drop_index_artifacts, basic_clean, drop_constant_and_allnan
-from koi_ml.preprocess import split_label, FeatureAligner
-from koi_ml.models import load_sklearn_model, predict_sklearn, load_torch_model, predict_torch
+from .io_utils import read_csv_bytes, read_csv_folder_from_zip, drop_index_artifacts, basic_clean, drop_constant_and_allnan
+from .preprocess import split_label, FeatureAligner
+from .models import load_sklearn_model, predict_sklearn, load_torch_model, predict_torch
 
 # If your NN architecture is defined elsewhere, you can import it.
 # For demo, we'll rebuild the small model used in training (same dimensions required).
@@ -122,17 +122,38 @@ def create_app():
     
     @app.route("/predict", methods=["POST"])
     def get_prediction():
-        model_type = ["rf", "xgb", "nn"]
-        results= {}
-        for model in model_type:
-            if model_type == "rf":
-                results["rf"] = predict_rf()
-            elif model_type == "xgb":
-                results["xgb"] = predict_xgb()
-            elif model_type == "nn":
-                results["nn"] = predict_nn()
-            else:
-                results[model] = jsonify({"error": "Invalid or missing model_type. Use 'rf', 'xgb', or 'nn'."}), 400
+        """Run predictions using all available models."""
+        model_types = ["rf", "xgb", "nn"]
+        results = {}
+        errors = []
+
+        for model_type in model_types:
+            try:
+                if model_type == "rf":
+                    response = predict_rf()
+                    # Extract JSON data from Response object
+                    if hasattr(response, 'get_json'):
+                        results["rf"] = response.get_json()
+                    else:
+                        results["rf"] = response[0].get_json() if isinstance(response, tuple) else response
+                elif model_type == "xgb":
+                    response = predict_xgb()
+                    if hasattr(response, 'get_json'):
+                        results["xgb"] = response.get_json()
+                    else:
+                        results["xgb"] = response[0].get_json() if isinstance(response, tuple) else response
+                elif model_type == "nn":
+                    response = predict_nn()
+                    if hasattr(response, 'get_json'):
+                        results["nn"] = response.get_json()
+                    else:
+                        results["nn"] = response[0].get_json() if isinstance(response, tuple) else response
+            except Exception as e:
+                errors.append({model_type: str(e)})
+                results[model_type] = {"error": f"Failed to run {model_type} model: {str(e)}"}
+
+        if errors:
+            return jsonify({"results": results, "errors": errors}), 207  # Multi-Status
         return jsonify(results)
 
 
