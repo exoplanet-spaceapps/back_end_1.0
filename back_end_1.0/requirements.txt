@@ -1,0 +1,7 @@
+flask
+pandas
+numpy
+joblib
+torch
+sklearn
+matplotlib
